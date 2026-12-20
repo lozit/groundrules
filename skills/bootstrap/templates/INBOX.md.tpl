@@ -24,7 +24,7 @@ session start.
 
 Whatever suits you: typed by hand, pasted at the end of a conversation, or written by a script of
 your own. **groundrules does not fill this file** — it only gives it a name and a place, and names
-it in `CLAUDE.md`'s session-start list so a session reads it before deciding what to do.
+it in `AGENTS.md`'s session-start list so a session reads it before deciding what to do.
 
 ---
 

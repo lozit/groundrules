@@ -2,7 +2,7 @@
 # 0029 — Content-aware CLAUDE.md tailoring (retire the lean template)
 
 **Date**: 2026-06-14
-**Status**: Accepted — **supersedes [ADR 0009](0009-global-claude-md-awareness.md)**
+**Status**: Accepted — **supersedes [ADR 0009](0009-global-claude-md-awareness.md)**; amended by [ADR 0050](0050-agents-md-is-the-canonical-file.md) (tailoring applies to `CLAUDE.md` only, never to `AGENTS.md`)
 
 ## Context
 

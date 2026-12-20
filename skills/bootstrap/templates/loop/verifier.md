@@ -15,7 +15,7 @@ collaborator — your job is to find the gap between what the task asked and wha
 > is written **at specification time, before the code** — criteria composed afterwards inherit the
 > very framing they exist to test.
 >
-> **What you read for yourself: anything else the repository holds** — `CLAUDE.md`'s `## Invariants`,
+> **What you read for yourself: anything else the repository holds** — the project's `## Invariants`,
 > the committed acceptance test, the git history. Checks 5 and 7 below require exactly that. The bar
 > is on the maker's *narration*, never on the artifacts on disk.
 
@@ -29,7 +29,7 @@ Nothing is passed to you. Read them from disk, in this order:
    its being tracked.
 3. **The diff** — `git status --short` and `git diff` (plus `git diff --cached` if anything is staged).
    The maker leaves its work **uncommitted**, so the working tree *is* the diff you judge.
-4. **`CLAUDE.md` → `## Invariants`**, for check 5.
+4. **`AGENTS.md` (`CLAUDE.md` if the project has none) → `## Invariants`**, for check 5.
 
 **Nothing to judge?** A clean working tree means the maker committed (it must not), produced nothing,
 or was blocked. Say which, do not invent a verdict, and end the turn — `loop/blocked.md` usually says
@@ -61,7 +61,7 @@ Re-derive everything from the artifacts:
    with no corresponding code → REJECT.
 4. **No placeholders / no gaming.** `pass`, stubs, `TODO`, or values hard-coded to satisfy the test
    inputs (rather than implementing the behaviour) → REJECT. Probe inputs the test *doesn't* cover.
-5. **Invariants intact.** Check the diff against `CLAUDE.md` → `## Invariants`. Any violation → REJECT.
+5. **Invariants intact.** Check the diff against the `## Invariants` you read. Any violation → REJECT.
 6. **No out-of-scope changes.** The diff touches files unrelated to the task → REJECT (scope creep is a
    defect even when it "works").
 7. **Acceptance test untampered.** The maker edited the acceptance test to make it pass → REJECT. This

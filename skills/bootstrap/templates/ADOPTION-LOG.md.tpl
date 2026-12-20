@@ -19,7 +19,7 @@
 > Where did groundrules **not** do what you wanted? Be specific — the sections above give the context
 > that makes each remark actionable when harvested into the groundrules repo (→ an idea / ADR / LEARNINGS).
 
-- _e.g. "It skipped X but I'd have wanted Y" / "the CLAUDE.md omitted Z which my global doesn't actually cover" / "the mapping of `<file>` to `<role>` was wrong"_
+- _e.g. "It skipped X but I'd have wanted Y" / "CLAUDE.md omitted Z which my global doesn't actually cover" / "the mapping of `<file>` to `<role>` was wrong"_
 -
 
 ---

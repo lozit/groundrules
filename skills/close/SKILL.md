@@ -9,7 +9,7 @@ allowed-tools: Read, Edit, Bash, AskUserQuestion
 
 You will **reconcile `PLAN.md` with what actually changed**, and propose the edit. All output is in **English**.
 
-> The generated `CLAUDE.md` carries the rule that keeps `PLAN.md` true — *keep a doc in sync in the same change that makes it stale*. That rule is a **reminder**, and it relies on the agent noticing, mid-task, that a sentence in another file just became false. So `PLAN.md` drifts: items stay open after the work that closed them, an in-progress item outlives the release that shipped it. The drift is **computable** — git says what changed, `PLAN.md` says what it believes — so it can be checked. This is the check.
+> The generated `AGENTS.md` carries the rule that keeps `PLAN.md` true — *keep a doc in sync in the same change that makes it stale*. That rule is a **reminder**, and it relies on the agent noticing, mid-task, that a sentence in another file just became false. So `PLAN.md` drifts: items stay open after the work that closed them, an in-progress item outlives the release that shipped it. The drift is **computable** — git says what changed, `PLAN.md` says what it believes — so it can be checked. This is the check.
 
 **Scope**: `PLAN.md` and git metadata. **Nothing else.** No other file is read, no other record is compared, and no assumption is made about what else a project might keep or where.
 

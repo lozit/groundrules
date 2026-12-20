@@ -2,7 +2,7 @@
 # 0049 — M2 scoped on the open standards: conformance and wording, not per-harness adapters
 
 **Date**: 2026-10-09
-**Status**: Accepted (scopes [M2](../ROADMAP.md); builds on [ADR 0047](0047-agents-md-deferred-to-m2.md))
+**Status**: Accepted (scopes [M2](../ROADMAP.md); builds on [ADR 0047](0047-agents-md-deferred-to-m2.md)); order of work amended by [ADR 0050](0050-agents-md-is-the-canonical-file.md)
 
 ## Context
 

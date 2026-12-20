@@ -11,7 +11,7 @@ The repo is your memory — you start fresh each iteration, so read state before
 
 1. `loop/backlog.md` — the loop's backlog (loop-safe tasks only). Take the **first unchecked,
    unblocked** task. Implement *only* that task.
-2. `CLAUDE.md` → the **`## Invariants`** section — the things this project must never break (a green
+2. `AGENTS.md` (`CLAUDE.md` if the project has none) → the **`## Invariants`** section — the things this project must never break (a green
    build, no committed secrets, public API stability…). Your diff must not violate any of them.
 3. `loop/lessons.md` (if present) — accumulated lessons from prior iterations. Apply them.
 4. `git log --oneline -10` and `git status` — what already exists; don't redo or undo it.

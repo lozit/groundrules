@@ -1,5 +1,5 @@
 <!-- generated-by: groundrules v1.13.0 -->
-<!-- Inserted into CLAUDE.md only when loop scaffolding is opted in (after ## Conventions). -->
+<!-- Inserted into AGENTS.md only when loop scaffolding is opted in (after ## Conventions). -->
 ## Invariants
 
 What the autonomous loop (`loop/`) must **never** break — the verifier checks the diff against this

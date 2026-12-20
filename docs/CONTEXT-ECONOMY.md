@@ -103,7 +103,7 @@ cheapest-always-on to loaded-only-on-need:
 
 | Layer | What it holds | When it enters context |
 |---|---|---|
-| **`CLAUDE.md` (< 200 lines)** | Durable rules + the **index** (session-start read order + file map) | Every session start (re-injected after compaction). Keep it a map. |
+| **`AGENTS.md` (< 200 lines), imported by `CLAUDE.md`** | Durable rules + the **index** (session-start read order + file map) | Every session start (re-injected after compaction). Keep it a map. |
 | **`docs/` files** | The exhaustive content (vision, architecture, learnings, ADRs…) | **On demand**, when a task needs a specific file (cached). |
 | **`.claude/rules/*.md` with `paths:`** | Domain rules scoped to file types | Only when a matching file is read. |
 | **Skills (`SKILL.md`)** | Specialized procedures | Name+description in the index; **body on invoke**. `disable-model-invocation: true` keeps even the description out until called. |
@@ -117,7 +117,7 @@ read on demand.
 
 A groundrules-generated project is already built on this ladder:
 
-- The generated **`CLAUDE.md`** opens with **"Session start — read first, in order"** (an
+- The generated **`AGENTS.md`** opens with **"Session start — read first, in order"** (an
   ordered pointer list) and a **"Key files and folders"** map — an index, not a dump.
 - The exhaustive content lives in **`docs/`** (VISION, ARCHITECTURE, DATA_MODEL, LEARNINGS,
   decisions/…) and **`intake/`**, read when a task needs them.

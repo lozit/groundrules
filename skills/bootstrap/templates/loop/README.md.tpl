@@ -12,7 +12,7 @@ The **maker** ([`maker.md`](maker.md)) takes the first ready task from [`backlog
 implements *only* that task, runs its acceptance test, and reports one of **DONE / DONE_WITH_CONCERNS /
 BLOCKED / NEEDS_CONTEXT**. The **verifier** ([`verifier.md`](verifier.md)) is a *separate* role that
 **does not trust the maker's report**: it re-runs the test, reads the actual diff, checks the
-`## Invariants` in `CLAUDE.md`, and reviews in two ordered stages — **(1) spec-compliance** (incl.
+`## Invariants` in `AGENTS.md`, and reviews in two ordered stages — **(1) spec-compliance** (incl.
 "is the test even strong enough?") **THEN (2) code-quality**. On PASS the loop commits and checks the
 task off; on `BLOCKED` or a persistent `REJECT`, it writes [`blocked.md`](blocked.md) and escalates to
 you (the realization→reflection backward crossing).
@@ -98,7 +98,7 @@ that makes the next run smarter (the loop *bonifies* the repo).
 ## Boundaries
 
 - **The loop owns `loop/`; you own `PLAN.md`.** Keep loop-safe tasks here, everything else in `PLAN.md`.
-- **State your `## Invariants`** in `CLAUDE.md` — the verifier enforces them every iteration.
+- **State your `## Invariants`** in `AGENTS.md` — the verifier enforces them every iteration.
 - Loops fit **atomic, testable, isolatable** work. Exploratory / cross-cutting / decision work stays
   interactive (`[supervised]`).
 - **A `[loop]` task needs a pre-written acceptance test that is currently red**, authored separately

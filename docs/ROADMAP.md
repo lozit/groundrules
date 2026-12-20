@@ -80,8 +80,8 @@ The strategic reason the repo is named `groundrules` (harness-neutral). Keep the
 > the eval suite has run in it — OpenCode first. Steps and their order live in the ADR; the backlog
 > lives in [`PLAN.md`](../PLAN.md).
 >
-> `AGENTS.md` is the last step, parked by [ADR 0047](decisions/0047-agents-md-deferred-to-m2.md)
-> with its measurements (re-run 2026-10-09: unchanged).
+> `AGENTS.md` now comes **first** ([ADR 0050](decisions/0050-agents-md-is-the-canonical-file.md)):
+> several harnesses must read the same project context.
 
 ### M3 — Cross-project dashboard (companion tool)
 

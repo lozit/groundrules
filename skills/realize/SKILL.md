@@ -29,7 +29,7 @@ All output is in **English**.
    - `Generate inline` → create the `loop/` namespace by **following `bootstrap` Phase 5's loop
      file-mapping verbatim** (the single source of truth — `README.md.tpl` substituted; `maker.md`/
      `verifier.md`/`LOOP.md`/`run-loop.sh`/`backlog.md`/`gitignore` copied verbatim; runner `chmod +x`;
-     insert `## Invariants` into `CLAUDE.md` after the last child of `## Conventions`). Don't re-specify
+     insert `## Invariants` into `AGENTS.md`, or `CLAUDE.md` when there is none, after the last child of `## Conventions`). Don't re-specify
      the mapping here — read it from bootstrap so the two never drift. Set `loop.scaffolded: true` in
      `.groundrules.json`.
    - `bootstrap/adopt first` or `Cancel` → stop (no backlog target without scaffolding).
@@ -49,7 +49,7 @@ Produce a flat **candidate task list**. If a "task" is really several, note it f
 
 ## Phase 2 — Classify each task against the `[loop]` bar
 
-Read `CLAUDE.md` → `## Invariants` first (so you can judge invariant-awareness). A task is `[loop]`
+Read `AGENTS.md` (or `CLAUDE.md` when there is none) → `## Invariants` first (so you can judge invariant-awareness). A task is `[loop]`
 **only if it meets all five**:
 
 1. **Atomic** — one unit of work; no "and also". A compound task → propose splitting it (below).

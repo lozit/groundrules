@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: Use when starting a new, empty project and you want the full groundrules structure generated interactively (CLAUDE.md, docs/, intent capture, git init, optional remote).
+description: Use when starting a new, empty project and you want the full groundrules structure generated interactively (AGENTS.md, CLAUDE.md, docs/, intent capture, git init, optional remote).
 disable-model-invocation: true
 allowed-tools: Read, Write, Bash, AskUserQuestion
 ---
@@ -23,11 +23,11 @@ You will bootstrap a Claude Code project in the **current working directory**. F
 2. Detect the following markers and note what is present:
    - `.git/` (existing git repo)
    - `.groundrules.json` (state from a previous invocation — if present, **load it**; it is what selects `resume` in the mode table at step 4, and this line does not decide the mode on its own); a legacy pre-1.0 `.starter-kit.json` counts the same — load it and recommend `/groundrules:migrate` (V1.0 renamed the plugin and the state file)
-   - `CLAUDE.md`, `README.md`, `docs/`, `intake/`, `docs/media/`, `PLAN.md`, `CHANGELOG.md`, `.gitignore`, `docs/VISION.md`, `intake/INTENT.md`
+   - `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/`, `intake/`, `docs/media/`, `PLAN.md`, `CHANGELOG.md`, `.gitignore`, `docs/VISION.md`, `intake/INTENT.md`
    - optional specialized docs: `docs/DATA_MODEL.md`, `docs/SECURITY.md`, `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md`, `docs/I18N.md`, `docs/PROCESS.md`, `RELEASE.md`, `docs/AGENT-EVALS.md`, `INBOX.md`
    - **`PLAN.md` equivalents** (planning aliases, **same altitude**) — detection is **case-insensitive** and **nested** (up to ~3 levels, excluding `node_modules`/`.git`): `plan.md`, `TODO.md`, `todo.md`, `todos.md`, `TASKS.md`, `BACKLOG.md`, including under a path (e.g. `docs/gtd/todos.md`). There may be **several** — report all of them. **Case guard**: **never** generate `PLAN.md` if an equivalent name exists in a different case (collision on a case-sensitive FS).
    - `docs/superpowers/plans/` (superpowers **per-feature** plans — **different altitude**, *not* a `PLAN.md` alias)
-   - **superpowers in use** → `HAS_SUPERPOWERS`, which decides whether the generated `CLAUDE.md` carries the interop section (Phase 5). Three signals, in order, **all read-only and best-effort**; the first that fires wins:
+   - **superpowers in use** → `HAS_SUPERPOWERS`, which decides whether the generated `AGENTS.md` carries the interop section (Phase 5). Three signals, in order, **all read-only and best-effort**; the first that fires wins:
      1. `docs/superpowers/plans/` or `docs/superpowers/specs/` present in this folder → `true`. (In a genuinely empty folder this can never fire — hence the others.)
      2. This folder's own `.claude/settings.json`, if present: an `enabledPlugins` key whose **name part** is exactly `superpowers` → `true`. This is where a **project-scope** install is recorded, and it is the signal that is actually about *this* project.
      3. The user's **installed-plugin registry**, if the harness exposes one (at the time of writing `~/.claude/plugins/installed_plugins.json`, whose `plugins` object is keyed `<name>@<marketplace>` and whose values are **arrays of install records**). A key whose name part is exactly `superpowers` counts **only** when one of its records is `"scope": "user"`, or is project-scoped with a `projectPath` equal to this folder. **Do not accept a record project-scoped to some other repository** — that would make every folder on the machine report `true` because one unrelated project installed the plugin.
@@ -36,7 +36,7 @@ You will bootstrap a Claude Code project in the **current working directory**. F
      Match the name part by **exact equality** on the segment before `@` — `superpowers`, not a fork like `superpowers-fork` or `obra-superpowers`, whose interop shape you cannot assume. Unreadable, absent, or a shape you don't recognize → **don't guess and don't fail**: fall through to the next signal.
    - **Never ask about superpowers.** A question costs every user something to spare a minority eight lines; the whole point is to remove that tax, not move it. If the detection is wrong, the recap (Phase 8) says so and says how to fix it.
    - **Global / enterprise CLAUDE.md** (loaded **in addition to** the project CLAUDE.md — NEVER overwrite it): `~/.claude/CLAUDE.md`, and the managed policy if present (`/Library/Application Support/ClaudeCode/CLAUDE.md` on macOS, `/etc/claude-code/CLAUDE.md` on Linux). If at least one exists → `HAS_GLOBAL_CLAUDE=true`, **and read its content** (it's short — our own <200-line doctrine) into `GLOBAL_CLAUDE_CONTENT` for the **content-aware tailoring** in Phase 5 (which sections it already covers).
-   - **AI attribution policy**: read (**read-only**) the detected CLAUDE.md files (project + global) for a rule **forbidding** AI attribution — patterns (case-insensitive): `no AI attribution`, `Co-Authored-By`, `Generated with Claude`, `do not add ... attribution`. If found → `NO_AI_ATTRIBUTION=true`. (Read-only: never modify these files.)
+   - **AI attribution policy**: read (**read-only**) the detected instruction files (project `AGENTS.md` / `CLAUDE.md` + global) for a rule **forbidding** AI attribution — patterns (case-insensitive): `no AI attribution`, `Co-Authored-By`, `Generated with Claude`, `do not add ... attribution`. If found → `NO_AI_ATTRIBUTION=true`. (Read-only: never modify these files.)
    - `package.json` (→ Node stack), `pyproject.toml`/`requirements.txt` (→ Python), `Cargo.toml` (→ Rust), `go.mod` (→ Go)
 3. For each file you might create, classify it:
    - **Absent** → to create
@@ -109,7 +109,7 @@ A **dedicated** single `AskUserQuestion` (one question), because the scaffolding
 - **Skip this call entirely on resume** when `.groundrules.json` already has `loop.scaffolded: true` — the namespace exists; don't re-ask or regenerate (idempotence).
 - **Skip this call entirely** when `HAS_SUPERPOWERS=true` (Phase 1 — any of its three signals, not just `docs/superpowers/plans/`): superpowers already *is* a maker/verifier realization pipeline — groundrules defers the whole realization to it and contributes the memory layer instead. Note this in the Phase 4 recap (do not generate `loop/`).
 - **Code projects only** — for a non-code project, don't ask.
-- If `Yes` → `HAS_LOOP=true`. This generates the `loop/` namespace (see file mapping) **and** inserts a `## Invariants` section into the generated `CLAUDE.md`. If `No` → `HAS_LOOP=false`, nothing loop-related is generated.
+- If `Yes` → `HAS_LOOP=true`. This generates the `loop/` namespace (see file mapping) **and** inserts a `## Invariants` section into the generated `AGENTS.md`. If `No` → `HAS_LOOP=false`, nothing loop-related is generated.
 - Brief honesty in the option/recap: the loop is **most useful once `/groundrules:realize` lands** (it will fill `loop/backlog.md`); for now the backlog is hand-filled. See [ADR 0027](../../docs/decisions/0027-reflection-realization-interactive-loop.md) / [ADR 0030](../../docs/decisions/0030-loop-namespace-and-backlog.md).
 
 ### Call 3 — Steering and git
@@ -128,7 +128,7 @@ If Phase 1 detected a **planning alias** (`TODO.md`, `TASKS.md`, `BACKLOG.md`…
 
 If **several** equivalents are detected, list them all and clarify their respective roles (e.g. `plan.md` = active view, `docs/gtd/todos.md` = backlog) in the question. For a more complex project (brownfield, many existing docs), point to `/groundrules:adopt`.
 
-> **superpowers** (`HAS_SUPERPOWERS=true`): if only `docs/superpowers/plans/` is present (no root alias), it is **not** a `PLAN.md` equivalent (different altitude — see the interop note in the `CLAUDE.md` template). Keep the standard `PLAN.md` question, and note in the recap (Phase 4) that `PLAN.md` should **point to** the active superpowers plan rather than duplicate tasks.
+> **superpowers** (`HAS_SUPERPOWERS=true`): if only `docs/superpowers/plans/` is present (no root alias), it is **not** a `PLAN.md` equivalent (different altitude — see the interop note in the `AGENTS.md` template). Keep the standard `PLAN.md` question, and note in the recap (Phase 4) that `PLAN.md` should **point to** the active superpowers plan rather than duplicate tasks.
 
 ## Phase 3 — Project intent
 
@@ -218,7 +218,7 @@ For each file to create:
    - `{{HAS_SUPERPOWERS}}` — `true`/`false` (superpowers detected, Phase 1)
 
    **Only some of these are substituted tokens.** `{{PROJECT_NAME}}`, `{{DESCRIPTION}}`, `{{STACK}}`, `{{DATE}}`, `{{GLOBAL_CLAUDE_NOTE}}`, `{{REMOTE_PROVIDER}}`, `{{REMOTE_VISIBILITY}}`, `{{CONTENT}}`, `{{INTENT_SOURCE}}`, `{{GOAL}}`, `{{USERS}}`, `{{CONSTRAINTS}}`, `{{NONGOALS}}` and `{{ACCEPTANCE}}` appear literally in a template and are replaced. Every `{{HAS_*}}` is a **decision variable, not a token**: it appears in no template and selects which file to write, which section to splice, which section to drop. Searching a template for `{{HAS_LOOP}}` or `{{HAS_SUPERPOWERS}}` finds nothing, and that is correct — do not conclude the condition does not exist.
-   - `{{GLOBAL_CLAUDE_NOTE}}` — deference note to the global CLAUDE.md **+ the list of omitted sections** (see "CLAUDE.md generation"), or **empty string** if no global detected
+   - `{{GLOBAL_CLAUDE_NOTE}}` — deference note to the global CLAUDE.md **+ the list of omitted sections** (see "AGENTS.md and CLAUDE.md generation"), or **empty string** if no global detected
    - `{{REMOTE_PROVIDER}}` — `github` / `gitlab` / empty string
    - `{{REMOTE_VISIBILITY}}` — `private` / `public` / empty string
    - `{{CONTENT}}` (intent brief) — raw brief content
@@ -227,30 +227,39 @@ For each file to create:
 3. **Plain text substitution**: no template engine, just `replace` on each placeholder.
 4. Write the file to its destination with the `Write` tool.
 
-### CLAUDE.md generation (content-aware tailoring against the global)
+### AGENTS.md and CLAUDE.md generation
 
-There is **one** template (`CLAUDE.md.tpl`). When a global CLAUDE.md exists, a "lean" result **emerges** from omitting only the sections the global *actually* covers — not from a separate template (cf. ADR superseding 0009).
+Two templates, two roles (cf. ADR 0050). **`AGENTS.md`** carries the whole project context, for every coding agent. **`CLAUDE.md`** imports it (`@AGENTS.md`) and keeps only what Claude Code alone understands. The import is what makes the pair work: with both files present, Claude Code reads `CLAUDE.md` and ignores an `AGENTS.md` that is not imported.
 
-- **Priority case — `CLAUDE.md` project file already present** (resume mode, foreign file without a signature, often tool-managed by an enterprise manager like `claude-manager`): **generate nothing**, never overwrite. Detect a **free zone** (marker `END MANAGED` / `Project-Specific Notes` / "below this line is yours") and offer (opt-in) to **append** a pointer to the groundrules docs (`docs/VISION.md`, `docs/decisions/`, `docs/LEARNINGS.md`, `PLAN.md`) — free zone **only**, never the managed sections. No free zone → skip. (Detailed logic: see `/groundrules:adopt` § "CLAUDE.md project file already present".)
-- **No global** (`HAS_GLOBAL_CLAUDE=false`, no existing project CLAUDE.md) → use `CLAUDE.md.tpl` **as-is, all sections**, and substitute `{{GLOBAL_CLAUDE_NOTE}}` with an **empty string**.
-- **Global detected** (`HAS_GLOBAL_CLAUDE=true`) → **tailor `CLAUDE.md.tpl` against `GLOBAL_CLAUDE_CONTENT`** (the global's actual content you read during detection — judge *coverage*, not mere presence):
-  1. **Collapsible sections** — omit a section **only if the global covers that topic's *primary* directive** (not necessarily every line; partial coverage → **bias to keep**): `### Commits` · `### Permissions and settings` · `## Verifying the work` · `## Claude Code workflow` · `## Git workflow`. `## Don't` is **always kept** (it carries the signature "the repo is the only memory" line).
-  2. **Never omit groundrules' signature conventions** even if the global mentions them — Session-start order · Capture-at-checkpoints · When-to-document routing · the-repo-is-the-only-memory · living docs · Posture; nor the project-specific — Description · Setup/Build/Test · Key files · Code/`{{STACK}}` · Updating-this-file · Tech stack · Notes. **Bias to keep on any doubt.**
-  3. **Drop** each covered collapsible section entirely (no per-section pointer). If dropping a child `###` empties its parent `##` heading, drop the parent too; if a kept child remains (e.g. `### Code` under `## Conventions`), keep the parent.
-  4. Substitute `{{GLOBAL_CLAUDE_NOTE}}` with the deference note + the omission list (label each omitted topic by its **section title**, no `#`):
+**Which of the two to write** — an existing file without a groundrules signature is **never** overwritten:
+
+| Already present (foreign) | Do |
+|---|---|
+| neither | Generate both. |
+| `AGENTS.md` only | It is authoritative: leave it alone, generate `CLAUDE.md` only. |
+| `CLAUDE.md` only (often tool-managed, by an enterprise manager like `claude-manager`) | Generate **neither**: an `AGENTS.md` beside a `CLAUDE.md` that does not import it is read by nobody in Claude Code. Detect a **free zone** (marker `END MANAGED` / `Project-Specific Notes` / "below this line is yours") and offer (opt-in) to **append** a pointer to the groundrules docs (`docs/VISION.md`, `docs/decisions/`, `docs/LEARNINGS.md`, `PLAN.md`) — free zone **only**, never the managed sections. No free zone → skip. (Detailed logic: see `/groundrules:adopt` § "Instruction file already present".) |
+| both | Generate neither. If `CLAUDE.md` does not import `AGENTS.md`, say so in the recap. |
+
+**`AGENTS.md` is always written whole — never tailored against the global `CLAUDE.md`.** That global is loaded by Claude Code, on this machine, for this user. A section left out because it covers the topic would be a hole for every other tool and every collaborator.
+
+**`CLAUDE.md` is tailored** when `HAS_GLOBAL_CLAUDE=true`, against `GLOBAL_CLAUDE_CONTENT` (judge *coverage*, not mere presence):
+  1. **Collapsible sections**: `## Permissions and settings` · `## Workflow`. Omit one **only if the global covers its *primary* directive**; partial coverage → keep. Always keep the `@AGENTS.md` line and the **groundrules shortcuts** bullet of `## Workflow`.
+  2. Substitute `{{GLOBAL_CLAUDE_NOTE}}` with the deference note + the omission list (section titles, no `#`):
      > `> **Relationship with the global CLAUDE.md**: this file is loaded **in addition to** the global (\`~/.claude/CLAUDE.md\` + enterprise policy) — on conflict the global/enterprise rule wins. **Omitted here (your global already covers them):** <comma-separated section titles, or "none">.`
-  5. **Recap to the user**: list what you omitted and why; they can **veto** (keep any section).
-- Net effect: a **thin** global → output ≈ the full template (minus only what it truly covers); a **rich** global → output approaches the old lean. The result **scales with the global's real content**, with no holes.
+  3. **Recap to the user** what you omitted and why; they can **veto**.
 
-**`### Interop with superpowers` section (only if `HAS_SUPERPOWERS=true`)**: when `false`, **drop that whole `###` section** from the composed content before writing — from its heading line down to (excluding) the next heading of equal or higher level. Match the heading by **prefix**, `### Interop with superpowers`, and never by a bullet count: the body is free to grow. Its parent `## Key files and folders` keeps its other children, so the parent stays. This is the same drop mechanic as the global tailoring above, on a different trigger: there, a section is dropped because the global already covers it; here, because the plugin it describes is not in play. Keep the inline mention of *"or your superpowers spec"* under `## Claude Code workflow` either way — four words are not worth a second conditional, and they read as an aside rather than a section. The section is **never** dropped when `HAS_SUPERPOWERS=true`, whatever the global says: no global covers a plugin interop.
+Without a global, write it as-is and substitute `{{GLOBAL_CLAUDE_NOTE}}` with an **empty string**.
 
-**`## Invariants` section (only if `HAS_LOOP=true`)**: if loop scaffolding was opted in, read `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/loop/CLAUDE-invariants.md`, strip its leading `<!-- ... -->` comment lines, and **splice its `## Invariants` section into the CLAUDE.md content *before* the single `Write`** — positioned **immediately before the `## Posture` heading** (i.e. after the *last child* of `## Conventions`, never between the `## Conventions` heading and its `###` subsections). Compose-then-write (bootstrap has no `Edit` tool); don't write-then-rewrite. If `HAS_LOOP=false`, do **not** add it (non-loop projects stay lean — the verifier is what gives invariants teeth, cf. ADR 0030). This section is never omitted by the global-tailoring logic above.
+**`### Interop with superpowers` section (only if `HAS_SUPERPOWERS=true`)**: when `false`, **drop that whole `###` section** from the composed content before writing — from its heading line down to (excluding) the next heading of equal or higher level. Match the heading by **prefix**, `### Interop with superpowers`, and never by a bullet count: the body is free to grow. Its parent `## Key files and folders` keeps its other children, so the parent stays. It applies to `AGENTS.md`, and the trigger is that the plugin it describes is not in play. Keep the inline mention of *"or your superpowers spec"* under `## Match the work to the regime` either way — four words are not worth a second conditional, and they read as an aside rather than a section.
+
+**`## Invariants` section (only if `HAS_LOOP=true`)**: if loop scaffolding was opted in, read `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/loop/AGENTS-invariants.md`, strip its leading `<!-- ... -->` comment lines, and **splice its `## Invariants` section into the AGENTS.md content *before* the single `Write`** — positioned **immediately before the `## Posture` heading** (i.e. after the *last child* of `## Conventions`, never between the `## Conventions` heading and its `###` subsections). Compose-then-write (bootstrap has no `Edit` tool); don't write-then-rewrite. If `HAS_LOOP=false`, do **not** add it (non-loop projects stay lean — the verifier is what gives invariants teeth, cf. ADR 0030).
 
 ### File mapping (always created)
 
 | Template | Destination |
 |---|---|
 | `README.md.tpl` | `README.md` |
+| `AGENTS.md.tpl` | `AGENTS.md` |
 | `CLAUDE.md.tpl` | `CLAUDE.md` |
 | `gitignore.minimal` | `.gitignore` |
 | `decisions-README.md.tpl` | `docs/decisions/README.md` |
@@ -286,7 +295,7 @@ There is **one** template (`CLAUDE.md.tpl`). When a global CLAUDE.md exists, a "
 | `HAS_LOOP=true` | `loop/backlog.md` | `loop/backlog.md` |
 | `HAS_LOOP=true` | `loop/gitignore` | `loop/.gitignore` |
 
-> `loop/maker.md`, `loop/verifier.md`, `loop/LOOP.md`, `loop/run-loop.sh`, `loop/backlog.md`, `loop/gitignore` carry no `{{KEY}}` — copy verbatim (`loop/gitignore` is written to the destination `loop/.gitignore`). Only `loop/README.md.tpl` is substituted (`{{PROJECT_NAME}}`). `loop/CLAUDE-invariants.md` is **not** a generated file — it is the snippet inserted into `CLAUDE.md` (see below). Do **not** create `loop/blocked.md` or `loop/lessons.md` — the loop writes those on demand.
+> `loop/maker.md`, `loop/verifier.md`, `loop/LOOP.md`, `loop/run-loop.sh`, `loop/backlog.md`, `loop/gitignore` carry no `{{KEY}}` — copy verbatim (`loop/gitignore` is written to the destination `loop/.gitignore`). Only `loop/README.md.tpl` is substituted (`{{PROJECT_NAME}}`). `loop/AGENTS-invariants.md` is **not** a generated file — it is the snippet inserted into `AGENTS.md` (see above). Do **not** create `loop/blocked.md` or `loop/lessons.md` — the loop writes those on demand.
 
 ### Persisted state
 
@@ -352,13 +361,13 @@ Show the user:
 - 📋 Suggested next steps:
   1. **If the intent was captured**: run `/groundrules:apply-best-practices` to fetch shanraisshan and apply the relevant practices to your vision.
   2. Fill `intake/` with other upstream notes if relevant
-  3. Flesh out `CLAUDE.md` (Setup/Build/Test, project-specific sections)
+  3. Flesh out `AGENTS.md` (Setup/Build/Test, project-specific sections)
   4. If `PLAN.md` was created: add the first tasks
   5. Read `docs/VISION.md` and amend it if the synthesis missed something
   6. If the intent was skipped and you still want tailored practices: fill `docs/VISION.md` by hand then run `apply-best-practices`
 
 If `HAS_SUPERPOWERS=false`, add **one** line — never a paragraph, and never a question:
-> *The `CLAUDE.md` interop section for [superpowers](https://github.com/obra/superpowers) was left out (not detected). If you do use it — its artifacts can live outside `docs/superpowers/` — add the section by hand: it is the `### Interop with superpowers` block of `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/CLAUDE.md.tpl`.*
+> *The `AGENTS.md` interop section for [superpowers](https://github.com/obra/superpowers) was left out (not detected). If you do use it — its artifacts can live outside `docs/superpowers/` — add the section by hand: it is the `### Interop with superpowers` block of `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/AGENTS.md.tpl`.*
 
 Do **not** point at `/groundrules:migrate` here: it has no superpowers awareness and would only surface the block as a generic diff to accept or reject.
 

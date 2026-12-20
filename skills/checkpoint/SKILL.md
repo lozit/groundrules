@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Bash, AskUserQuestion
 
 # /groundrules:checkpoint
 
-You will run the **checkpoint-capture ritual** for the current project, on demand. This is the user-invoked complement to the convention in the generated `CLAUDE.md` ("Capture at checkpoints"), which the agent also triggers proactively before a `git push`/tag/release or at a completed milestone. All output is in **English**.
+You will run the **checkpoint-capture ritual** for the current project, on demand. This is the user-invoked complement to the convention in the generated `AGENTS.md` ("Capture at checkpoints"), which the agent also triggers proactively before a `git push`/tag/release or at a completed milestone. All output is in **English**.
 
 > Purpose: before knowledge evaporates, route what happened into the repo — *decided* → an ADR, *learned / blocked* → `docs/LEARNINGS.md`, *agent mistake/drift* → `docs/AGENT-EVALS.md`. The repo is the only memory.
 
@@ -56,7 +56,7 @@ If the file exists, prepend a dated entry:
 
 **Observed**: {what the agent did}.
 **Pattern**: {the generalizable failure mode}.
-**Guard**: {the rule/guard added, and where — CLAUDE.md or .claude/rules/}.
+**Guard**: {the rule/guard added, and where — AGENTS.md, CLAUDE.md or .claude/rules/}.
 **Status**: watching.
 ```
 
