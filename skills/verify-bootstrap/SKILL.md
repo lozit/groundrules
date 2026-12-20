@@ -1,6 +1,6 @@
 ---
 name: verify-bootstrap
-description: Use to check that a groundrules-bootstrapped project is coherent — version signatures, leftover placeholders, CLAUDE.md size, valid JSON, git, files vs generatedFiles — e.g. before a release or after edits. Supports --fix for trivial corrections.
+description: Use to check that a groundrules-bootstrapped project is coherent — version signatures, leftover placeholders, AGENTS.md size and import, valid JSON, git, files vs generatedFiles — e.g. before a release or after edits. Supports --fix for trivial corrections.
 disable-model-invocation: true
 allowed-tools: Read, Edit, Bash, AskUserQuestion
 ---
@@ -73,12 +73,17 @@ Also ignore generic illustrative tokens like `{{KEY}}`, `{{X}}`, `{{NNNN}}` — 
 
 `test -d .git` → **✅ git initialized** / **⚠️ no git** (maybe intentional but unusual)
 
-### 3.2 CLAUDE.md size
+### 3.2 Instruction files
 
-If `CLAUDE.md` exists:
-- `wc -l CLAUDE.md` → number of lines
-- **≤ 200** → **✅ CLAUDE.md X/200 lines**
-- **> 200** → **⚠️ CLAUDE.md X lines (target: < 200 — run `/groundrules:slim` for concrete extraction proposals)**
+**Size** — `wc -l` on `AGENTS.md`, or on `CLAUDE.md` when there is no `AGENTS.md`:
+- **≤ 200** → **✅ <file> X/200 lines**
+- **> 200** → **⚠️ <file> X lines (target: < 200 — run `/groundrules:slim` for concrete extraction proposals)**
+
+**Import** — with both files present, Claude Code reads `CLAUDE.md` and ignores an `AGENTS.md` it does not import:
+- `CLAUDE.md` has a line starting with `@AGENTS.md` (`grep -nE '^@(\./)?AGENTS\.md' CLAUDE.md`), or is a symlink to it → **✅ CLAUDE.md imports AGENTS.md**
+- it does not → **❌ AGENTS.md is not imported: Claude Code does not read it. Add `@AGENTS.md` at the top of CLAUDE.md**
+- `AGENTS.md` alone → **✅** (Claude Code reads it directly)
+- `CLAUDE.md` alone → **ℹ️ single-file layout; `/groundrules:migrate` can move the context to AGENTS.md** — a choice, not a defect
 
 ### 3.3 Valid JSON
 
@@ -119,7 +124,8 @@ Bootstrapped with: <bootstrappedWithVersion>
 
 --- Structural ---
 ✅ .git/ initialized
-✅ CLAUDE.md: 78/200 lines
+✅ AGENTS.md: 178/200 lines
+✅ CLAUDE.md imports AGENTS.md
 ✅ .groundrules.json valid JSON
 ✅ .claude/settings.json valid JSON
 ✅ intent/vision coherence
@@ -144,7 +150,8 @@ Bootstrapped with: <bootstrappedWithVersion>
 - Missing file → the user must decide (recreate via `migrate`? forget it?)
 - Leftover `{{KEY}}` placeholder → bootstrap bug, to report (mapping issue in SKILL.md)
 - Invalid JSON → manual editing required
-- CLAUDE.md > 200 lines → manual refactor (extract to `.claude/rules/`)
+- AGENTS.md / CLAUDE.md > 200 lines → `/groundrules:slim`
+- Missing `@AGENTS.md` import → the user adds the line (their `CLAUDE.md` may be tool-managed)
 - intent/vision inconsistency → the user decides
 
 ### Confirmation

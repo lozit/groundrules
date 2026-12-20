@@ -16,7 +16,8 @@ To be completed.
 ## Project structure
 
 - `README.md` — this file
-- `CLAUDE.md` — instructions for Claude Code
+- `AGENTS.md` — instructions for every coding agent
+- `CLAUDE.md` — imports `AGENTS.md` for Claude Code
 - `docs/` — project documentation (architecture, decisions, learnings)
 - `intake/` — upstream notes and raw specs
 - `docs/media/` — visual assets

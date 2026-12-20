@@ -20,7 +20,7 @@
 ## Pre-release checklist
 
 - [ ] Quality suite green locally, **in the same order as CI**: `<lint && typecheck && tests…>`
-- [ ] **Capture before shipping** (cf. `CLAUDE.md` → "Capture at checkpoints"): anything **decided** → an ADR, **learned / blocked** → `docs/LEARNINGS.md`, an **agent mistake/drift** → `docs/AGENT-EVALS.md`. A push/tag is the most reliable capture moment.
+- [ ] **Capture before shipping** (cf. `AGENTS.md` → "Capture at checkpoints"): anything **decided** → an ADR, **learned / blocked** → `docs/LEARNINGS.md`, an **agent mistake/drift** → `docs/AGENT-EVALS.md`. A push/tag is the most reliable capture moment.
 - [ ] <env-specific checks: migrations applied? secrets present in BOTH envs? functions deployed?>
 
 ## Secrets & configuration

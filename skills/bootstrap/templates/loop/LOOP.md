@@ -19,7 +19,7 @@ is on disk — read it, don't rely on memory of a previous turn.
 
 1. **Read state.**
    - `loop/backlog.md` — the backlog (tasks are `- [ ]` unchecked / `- [x]` done).
-   - `CLAUDE.md` → `## Invariants` — what must never break.
+   - `AGENTS.md` (`CLAUDE.md` if the project has none) → `## Invariants` — what must never break.
    - `loop/lessons.md` (if present) — apply accumulated lessons.
    - `loop/blocked.md` (if present) — tasks already parked; skip them.
    - `git log --oneline -10` and `git status` — what already exists.

@@ -2,7 +2,7 @@
 # 0047 — `AGENTS.md`: deferred to M2, with the measurements taken now
 
 **Date**: 2026-09-23
-**Status**: Accepted (the decision is to defer; the trigger is named below)
+**Status**: Accepted (the decision is to defer; the trigger is named below) — settled by [ADR 0050](0050-agents-md-is-the-canonical-file.md)
 
 ## Context
 

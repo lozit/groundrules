@@ -23,9 +23,9 @@ If `$ARGUMENTS` contains `--full` (or `full`): select the **Full adoption** stra
 ## Phase 1 — Scan & classification (role mapping)
 
 1. `ls -la` + stack detection: `package.json` (Node/Nuxt/Vite…), `pyproject.toml`/`requirements.txt`, `Cargo.toml`, `go.mod`, etc. Also note: `.git/` + `git remote -v` (GitHub/GitLab), `.env`/`.env.*` (secrets), `i18n/`/`locales/` (multilingual), a data ORM/SDK (Prisma, Supabase, Drizzle…), a UI folder (`components/`, `app.vue`…).
-   - **Global / enterprise CLAUDE.md**: `~/.claude/CLAUDE.md` + managed policy (`/Library/Application Support/ClaudeCode/CLAUDE.md` macOS, `/etc/claude-code/CLAUDE.md` Linux). If present → `HAS_GLOBAL_CLAUDE=true` (never overwrite it). Very common in enterprise contexts — precisely where the project CLAUDE.md must **defer**.
-   - **AI attribution policy**: **read-only**, look in the detected CLAUDE.md files (project + global) for a rule forbidding AI attribution (`no AI attribution`, `Co-Authored-By`, `Generated with Claude`…). If found → `NO_AI_ATTRIBUTION=true`. Common in enterprise (some managed CLAUDE.md files forbid it explicitly).
-2. **Detect superpowers**: presence of `docs/superpowers/plans/` or `specs/`. If so → different altitude, **do not** treat as root planning (see interop in the `CLAUDE.md` template). Set `HAS_SUPERPOWERS` from it, falling back to the installed-plugin registry exactly as `bootstrap` Phase 1 — it decides whether a generated `CLAUDE.md` carries the interop section, and it is recorded as `answers.usesSuperpowers`. On a brownfield project signal 1 is usually decisive, which is why `adopt` rarely needs the fallback.
+   - **Global / enterprise CLAUDE.md**: `~/.claude/CLAUDE.md` + managed policy (`/Library/Application Support/ClaudeCode/CLAUDE.md` macOS, `/etc/claude-code/CLAUDE.md` Linux). If present → `HAS_GLOBAL_CLAUDE=true` (never overwrite it). Very common in enterprise contexts — precisely where the project `CLAUDE.md` must **defer**.
+   - **AI attribution policy**: **read-only**, look in the detected instruction files (project `AGENTS.md` / `CLAUDE.md` + global) for a rule forbidding AI attribution (`no AI attribution`, `Co-Authored-By`, `Generated with Claude`…). If found → `NO_AI_ATTRIBUTION=true`. Common in enterprise (some managed CLAUDE.md files forbid it explicitly).
+2. **Detect superpowers**: presence of `docs/superpowers/plans/` or `specs/`. If so → different altitude, **do not** treat as root planning (see interop in the `AGENTS.md` template). Set `HAS_SUPERPOWERS` from it, falling back to the installed-plugin registry exactly as `bootstrap` Phase 1 — it decides whether a generated `AGENTS.md` carries the interop section, and it is recorded as `answers.usesSuperpowers`. On a brownfield project signal 1 is usually decisive, which is why `adopt` rarely needs the fallback.
 3. **Detect `PLAN.md` equivalents** (see "Planning detection" below) — there may be **several**, possibly nested.
 4. **Classify each existing item** into a groundrules role. Build a table:
 
@@ -33,19 +33,21 @@ If `$ARGUMENTS` contains `--full` (or `full`): select the **Full adoption** stra
 |---|---|---|
 | `README.md` | README | adopt as-is; if **boilerplate** (GitHub/GitLab "Getting started…" template) → offer to regenerate |
 | `plan.md` / `TODO.md` / … | PLAN (active view) | reconciliation (Phase 2) — **never** create a `PLAN.md` that collides in case |
-| `docs/**/todos.md` | backlog | adopt; document the role in `CLAUDE.md` |
+| `docs/**/todos.md` | backlog | adopt; document the role in `AGENTS.md` |
 | business doc (`*business-rules*`, `CR-*`, specs…) | intent source | offer as source for `intake/INTENT.md` / `docs/VISION.md` |
 | `docs/superpowers/**` | per-feature artifacts | don't touch; note the interop |
 | `docs/ARCHITECTURE.md`, `GLOSSARY.md`… already present | project doc | adopt as-is (don't regenerate) |
-| `CLAUDE.md` present? | instructions | **absent** → to generate (see Call 3); **present** → never overwrite, see "CLAUDE.md project file already present" |
+| `AGENTS.md` / `CLAUDE.md` present? | instructions | **both absent** → generate both (see Call 3); **either present** → never overwrite, see "Instruction file already present" |
 
 > **Large unfamiliar codebase (optional, no dependency)**: if the project is too big to read comfortably (hundreds of files / large LOC) and you'll need to synthesize `docs/ARCHITECTURE.md`, you may suggest the user run an external **knowledge-graph / GraphRAG** tool (e.g. [graphify](https://github.com/safishamsi/graphify)) first to *comprehend* the code. This is **upstream comprehension only** — its derived/inferred graph is not a groundrules artifact and creates no dependency; the curated docs you write stay the source of truth. Purely a pointer (like the superpowers interop note); never install or require anything.
 
-### CLAUDE.md project file already present (often tool-managed)
+### Instruction file already present (often tool-managed)
 
-If a `CLAUDE.md` already exists at the root (without a groundrules/starter-kit signature):
+**`AGENTS.md` exists, `CLAUDE.md` does not** → theirs is authoritative: leave it alone and offer the generated `CLAUDE.md`, which imports it. **Both exist** → touch neither; if `CLAUDE.md` has no `@AGENTS.md` line, report it, because Claude Code then ignores `AGENTS.md`.
 
-1. **Never generate or overwrite it.** There can't be two CLAUDE.md; theirs is authoritative.
+If a `CLAUDE.md` already exists at the root (without a groundrules/starter-kit signature) and there is no `AGENTS.md`:
+
+1. **Never generate or overwrite it**, and do not generate `AGENTS.md` beside it: not imported, it would look installed and be read by no Claude Code session. Theirs is authoritative.
 2. **Detect whether it's tool-managed**: look for markers like `Auto-managed`, `Do not edit`, an enterprise manager name (e.g. `claude-manager`), managed-section fences, or an explicit **free zone** (marker like `END MANAGED` / `below this line is yours` / a `## Project-Specific Notes` heading).
 3. **Gap-driven additions (opt-in, free zone only)**: if a free zone is detected, **read the existing file** and identify which groundrules **signature conventions are missing** from it — then offer (`AskUserQuestion`, multiSelect) to **append only the missing ones** (via `Edit`, append-only). Candidates: the **docs pointer** (below); the **capture-at-checkpoints** ritual; the **when-to-document** routing (ADR / LEARNINGS / PLAN); **the repo is the only memory**; **Posture** (push back / stay reversible). **Never restate what's already there; NEVER write into the managed sections.** The docs pointer:
 
@@ -90,7 +92,7 @@ Reuse `bootstrap`'s intent logic (Phase 3) for the synthesis.
 
 ### Call 3a — Core docs to generate (multiSelect, missing only)
 Pre-check based on the scan. Only offer what **doesn't already exist**:
-- `CLAUDE.md` **only if absent** (if it already exists → see "CLAUDE.md project file already present", no generation). If absent and **`HAS_GLOBAL_CLAUDE=true`**: generate `CLAUDE.md.tpl` with **content-aware tailoring** — read the global's content and omit only the sections it actually covers, keeping groundrules' signature conventions (deference note + omission list via `{{GLOBAL_CLAUDE_NOTE}}`). Same logic as `bootstrap` Phase 5 "CLAUDE.md generation".
+- `AGENTS.md` **+** `CLAUDE.md` — one option, **only if both are absent** (otherwise see "Instruction file already present"). Same logic as `bootstrap` Phase 5 "AGENTS.md and CLAUDE.md generation": `AGENTS.md` is written whole, `CLAUDE.md` imports it and is the only one tailored against a global.
 - `docs/decisions/` (ADR) + `docs/LEARNINGS.md`
 - `intake/` + `docs/media/` (explanatory READMEs)
 
@@ -122,14 +124,14 @@ A **dedicated** single `AskUserQuestion`, same as `bootstrap` Call 2c: *"Generat
 - **Skip entirely** when superpowers is detected (`docs/superpowers/plans/`) — defer the whole realization to it; note in the recap.
 - **Skip** if `loop/` already exists on disk (resume-safety) — list it under "adopted/left as-is", don't regenerate.
 - Code projects only. If `Yes` → `HAS_LOOP=true`.
-- **`## Invariants`**: if adopt is **generating** `CLAUDE.md` (absent case, Call 3a) → insert the section like `bootstrap` (after `## Conventions`). If `CLAUDE.md` **already exists** → do **not** edit it beyond the free zone; instead offer to add a `## Invariants` section to the **free zone** (gap-driven, opt-in), else note in the recap that the user should add one (the verifier reads it).
+- **`## Invariants`**: if adopt is **generating** `AGENTS.md` (absent case, Call 3a) → insert the section like `bootstrap` (after `## Conventions`). If an instruction file **already exists** → do **not** edit it beyond the free zone; instead offer to add a `## Invariants` section to the **free zone** (gap-driven, opt-in), else note in the recap that the user should add one (the verifier reads it).
 > If the strategy is **Consolidate**, default to the `Consolidate` option below (the user already opted into migration) — still confirm the canonical target.
 
 If **one or more** equivalents found:
 - **Adopt the existing one** → no `PLAN.md`; record the file(s) with the PLAN role in `.groundrules.json`.
 - **Generate `PLAN.md` separately** → only if **no** case collision; the user accepts the coexistence.
 - **Consolidate** → carry the existing tasks into the file chosen as canonical; suggest (without doing it) deleting the duplicates.
-If several equivalents: clarify their roles (e.g. `plan.md` = active view, `docs/gtd/todos.md` = backlog) and document them in `CLAUDE.md`. If superpowers present: `PLAN.md`/`plan.md` should **point to** the active superpowers plan.
+If several equivalents: clarify their roles (e.g. `plan.md` = active view, `docs/gtd/todos.md` = backlog) and document them in `AGENTS.md`. If superpowers present: `PLAN.md`/`plan.md` should **point to** the active superpowers plan.
 
 ## Phase 3 — Recap & confirmation
 
@@ -159,7 +161,7 @@ For each adopted file whose role has a **canonical groundrules path** (PLAN → 
 1. **1:1 move** (the source IS the artifact, target doesn't exist): `git mv <old> <new>` — preserves history. Binary inputs (Excel, images…) going to `intake/` are plain `git mv` too.
 2. **Merge** (target already exists or was just generated, or several sources feed one target): `Read` the source(s), integrate the content into the target's structure (e.g. existing lessons become LEARNINGS entries; existing tasks land in the PLAN sections), `Write` the target. Then the source file's fate: in **Consolidate**, ask — `Remove it (git rm)` / `Keep it with a pointer line` ("→ migrated to <new path>") / `Keep as-is` (default keep-with-pointer). In **Full**, default to `Remove it (git rm)` for a clean canonical layout — no prompt (it was listed in the Phase 3 recap).
 3. **Reformat**: when the source format differs from the groundrules template (e.g. raw lessons → rule format with Why / When to apply) — in **Consolidate**, offer `Migrate as-is` / `Migrate and reformat`; in **Full**, **reformat by default** (no prompt).
-4. After all moves: **sweep internal references** — update paths that pointed to the old locations in `CLAUDE.md`, `README.md` and the migrated docs themselves (show what changed). **Exclude historical records**: past CHANGELOG entries, migration notes and dated logs describe the old paths *truthfully* — rewriting them falsifies history.
+4. After all moves: **sweep internal references** — update paths that pointed to the old locations in `AGENTS.md`, `CLAUDE.md`, `README.md` and the migrated docs themselves (show what changed). **Exclude historical records**: past CHANGELOG entries, migration notes and dated logs describe the old paths *truthfully* — rewriting them falsifies history.
 
 Never migrate: code, configs, CI files, anything not mapped to a groundrules doc role. When in doubt, leave it and report.
 
@@ -200,7 +202,7 @@ After the backfill, **offer** (one `AskUserQuestion`) to write a human-readable 
 If accepted:
 1. Read `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/ADOPTION-LOG.md.tpl`.
 2. Substitute `{{PROJECT_NAME}}`, `{{DATE}}` (`date +%F`), and:
-   - `{{DETECTED}}` — from the **Phase 1 scan**: structure, docs present/absent, detected stack, planning files, existing project CLAUDE.md (managed?), global CLAUDE.md presence + what it covers.
+   - `{{DETECTED}}` — from the **Phase 1 scan**: structure, docs present/absent, detected stack, planning files, existing project `AGENTS.md` / `CLAUDE.md` (managed?), global CLAUDE.md presence + what it covers.
    - `{{ACTIONS}}` — from the run + `.groundrules.json`: files **generated** / **adopted (mapped)** / **skipped** / **migrated**, the `adoptionMode`, and the **key decisions, each with a one-line *why*** (e.g. content-aware CLAUDE.md omissions, consolidate vs map-in-place, deferral to a managed CLAUDE.md, planning reconciliation). **Be honest** — record skips/deferrals and their reasons, not a success-only story (Posture).
 3. Write `docs/ADOPTION-LOG.md`. **Resume-safe**: if it already exists, never overwrite silently — skip / overwrite / write `docs/ADOPTION-LOG.md.new` instead. Leave the **Remarks** section as the template's prompts (the user fills it).
 4. **Only if you wrote the canonical `docs/ADOPTION-LOG.md`** (not on a skip or a `.new`): append `"docs/ADOPTION-LOG.md"` to `generatedFiles` in `.groundrules.json`.
@@ -212,7 +214,7 @@ If accepted:
 - ✅ Created / 🔗 Adopted / ⏭️ Left as-is
 - 📝 If opted in: `docs/ADOPTION-LOG.md` — **annotate it and share it back** to improve groundrules.
 - 📋 Next steps:
-  1. Flesh out `CLAUDE.md` (Setup/Build/Test from the project scripts, stack, gotchas)
+  1. Flesh out `AGENTS.md` (Setup/Build/Test from the project scripts, stack, gotchas)
   2. If intent captured: `/groundrules:apply-best-practices`
   3. Re-read `docs/VISION.md`; amend if the synthesis missed something
   4. Decide the fate of fragmented planning (consolidate if relevant)

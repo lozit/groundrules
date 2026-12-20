@@ -44,7 +44,7 @@ Then, **by flow** — the two paths write differently:
 
 **Create flow** (no existing VISION):
 1. Read `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/docs-VISION.md.tpl`.
-2. Determine `{{PROJECT_NAME}}` — the `README.md`/`CLAUDE.md` H1, else the repository directory name. Ask only if genuinely ambiguous.
+2. Determine `{{PROJECT_NAME}}` — the `README.md`/`AGENTS.md`/`CLAUDE.md` H1, else the repository directory name. Ask only if genuinely ambiguous.
 3. Substitute (plain `{{KEY}}` replace): `{{PROJECT_NAME}}`, `{{INTENT_SOURCE}}` = `guided interview (/groundrules:vision), <today>` (get the date via `date +%F`), `{{GOAL}}`, `{{USERS}}`, `{{CONSTRAINTS}}`, `{{NONGOALS}}`, `{{ACCEPTANCE}}`. Use "To be defined" where the user skipped — never fabricate.
 4. Write `docs/VISION.md`.
 

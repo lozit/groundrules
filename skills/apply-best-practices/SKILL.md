@@ -27,7 +27,7 @@ Use `WebFetch` on `https://github.com/shanraisshan/claude-code-best-practice` wi
 >
 > Extract from this page the Claude Code best practices that are **relevant for THIS project specifically** (not a generic list). Categorize the recommendations into:
 >
-> 1. **Sections to add or enrich in `CLAUDE.md`** — for each section: proposed name, suggested content in 3-6 lines, reason tied to the vision
+> 1. **Sections to add or enrich in the instruction file** (`AGENTS.md` if it exists, else `CLAUDE.md`) — for each section: proposed name, suggested content in 3-6 lines, reason tied to the vision
 > 2. **`.claude/rules/<topic>.md` files** — for each rule: filename, `paths:` frontmatter if applicable, content, reason
 > 3. **Permissions to pre-allow in `.claude/settings.json`** — list of patterns (`Bash(npm run *)`, `Edit(/docs/**)`, etc.) with justification
 > 4. **Hooks to consider** — hook type (PreToolUse, PostToolUse, Stop...), purpose, snippet
@@ -59,12 +59,13 @@ Final `AskUserQuestion`: `Apply now` / `Save the recommendations to docs/best-pr
 
 For each selected recommendation:
 
-### If "CLAUDE.md section"
+### If "instruction file section"
 
-- Read the current `CLAUDE.md`
+- Choose the file: `AGENTS.md` if it exists, else `CLAUDE.md`. A practice only Claude Code understands (a slash command, a hook, `.claude/`) goes to `CLAUDE.md` in every case
+- Read it
 - Find the logical insertion point (before the "Don't" section, usually near the end)
 - Use `Edit` to insert the new section with its suggested content
-- Check the file stays under 200 lines; if exceeded, alert the user and suggest extracting to `.claude/rules/`
+- Check the file stays under 200 lines; if exceeded, alert the user and suggest extracting to `docs/` (or to `.claude/rules/` from a `CLAUDE.md`; no other tool reads that folder)
 
 ### If "`.claude/rules/<topic>.md` file"
 
@@ -130,7 +131,7 @@ Show:
 - ⏭️ Ignored practices (not selected by the user)
 - 📋 Next steps:
   - Review `docs/best-practices-pending.md` for the suggested hooks and skills
-  - Review `CLAUDE.md` (if modified) before committing
+  - Review `AGENTS.md` / `CLAUDE.md` (if modified) before committing
   - Run `/groundrules:apply-best-practices` again later if shanraisshan evolves
 
 **NEVER commit automatically.**
@@ -138,6 +139,6 @@ Show:
 ## Important rules
 
 - The fetch is **done on every run**: no local cache of the recommendations (otherwise the source repo — which evolves regularly — is pointless).
-- For `CLAUDE.md` modifications, **always show the diff** before writing (show old and new via Edit's natural display).
+- For `AGENTS.md` / `CLAUDE.md` modifications, **always show the diff** before writing (show old and new via Edit's natural display).
 - If `appliedPractices` already exists (re-run), don't duplicate already-applied practices; report "already applied on YYYY-MM-DD" and allow skip or re-apply (useful if the practice evolved).
 - Custom hooks and skills are **never** applied automatically — always saved as `pending`.

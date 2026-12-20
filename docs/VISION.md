@@ -19,7 +19,7 @@ Build a shareable Claude Code plugin that standardizes the bootstrapping of new 
 - **English-only** for all user templates (cf. ADR 0012) — the bilingual FR/EN support was dropped in V0.8 (maintenance for no benefit; all projects are done in English).
 - **Stack-agnostic**: no strong opinion on Node, Python, etc. — minimal `.gitignore` by default.
 - Must work **mostly offline**: `apply-best-practices` is the only skill that requires the internet (WebFetch); `bootstrap`/`adopt`/`migrate` only attempt a best-effort update check that fails silent offline (ADR 0015).
-- **Generated CLAUDE.md under 200 lines** (shanraisshan target) to stay usable.
+- **Generated AGENTS.md under 200 lines** (shanraisshan target) to stay usable.
 
 ## V1 non-goals
 
@@ -33,7 +33,7 @@ Build a shareable Claude Code plugin that standardizes the bootstrapping of new 
 
 - A user can bootstrap a new project in < 5 minutes: `mkdir foo && cd foo && claude` → `/groundrules:bootstrap` → interview answers → generated files + git initialized.
 - 7 operational skills: `bootstrap`, `adopt`, `add-adr`, `learn`, `migrate`, `apply-best-practices`, `verify-bootstrap`.
-- Generated structure: `README.md`, `CLAUDE.md` (with Setup/Build/Test, Verifying the work, Updating this file, Claude Code workflow sections, etc.), `docs/decisions/`, `docs/LEARNINGS.md`, `intake/`, `docs/media/`, optionally `PLAN.md` / `ARCHITECTURE.md` / `GLOSSARY.md` / `CHANGELOG.md` / `VISION.md` / specialized docs (`DATA_MODEL` / `SECURITY` / `DESIGN_SYSTEM` / `ROADMAP` / `I18N`).
+- Generated structure: `README.md`, `AGENTS.md` (with Setup/Build/Test, Verifying the work, Updating this file sections, etc.), `CLAUDE.md` (imports it), `docs/decisions/`, `docs/LEARNINGS.md`, `intake/`, `docs/media/`, optionally `PLAN.md` / `ARCHITECTURE.md` / `GLOSSARY.md` / `CHANGELOG.md` / `VISION.md` / specialized docs (`DATA_MODEL` / `SECURITY` / `DESIGN_SYSTEM` / `ROADMAP` / `I18N`).
 - Intent capturable at bootstrap (brief paste / brief file / interview / skip).
 - `apply-best-practices` fetches shanraisshan, filters by the project vision, proposes a multi-select, applies the safe items automatically.
 - Plugin published on GitHub with a public marketplace: installable via `/plugin marketplace add https://github.com/lozit/groundrules`.

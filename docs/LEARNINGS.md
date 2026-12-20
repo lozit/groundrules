@@ -7,6 +7,17 @@ One entry per learning. Keep the format simple: title, context, lesson.
 
 ---
 
+## Give a loading test a control, and never run it under `/tmp`
+
+**Why**: 2026-12-20. Re-running ADR 0047's test on Claude Code 2.1.353, every directory answered
+`NONE`. Read as a result, that meant *`AGENTS.md` is no longer loaded*. But the directory holding a
+plain `CLAUDE.md` answered `NONE` too, and that file is always loaded. The same directories moved
+from `/tmp` to the home folder all answered as ADR 0047 recorded: this version loads no project
+instruction file from `/tmp`. The user-level file was still loaded, so the run looked healthy.
+
+**When to apply**: any test of what a harness loads. Include one case that **must** answer and one
+that must not. When the case that must answer stays silent, the test is broken, not the feature.
+
 ## `head <file>` can return a summary instead of the file — verify reads with `sed`, `awk` or Python
 
 **Why**: 2026-10-09. A subagent reading `skills/bootstrap/templates/loop/verifier.md` reported a

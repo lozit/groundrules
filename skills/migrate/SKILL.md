@@ -47,23 +47,43 @@ Read `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`. Show the **released** sections strict
 
 > **Migrations that rename/move files**: some versions rename or relocate generated files — e.g. V0.7 renamed `docs/00-VISION.md` → `docs/VISION.md` and `brief/00-INTENT.md` → `brief/INTENT.md`; V0.9 moved `media/` → `docs/media/`; V0.11 renamed the `brief/` folder → `intake/` (ADR 0014). When migrating across such a version, detect the old path on disk and offer to `git mv` it to the new path (never duplicate; never delete without confirmation). Renames **chain**: a pre-V0.7 `brief/00-INTENT.md` migrating past V0.11 lands directly at `intake/INTENT.md` (one `git mv` to the final path). For `media/` → `docs/media/`: if a top-level `media/` exists and was the starter-kit one, offer the move; if the project has its own unrelated `media/`/`public/`, leave it and just create `docs/media/`. For `brief/` → `intake/`: offer `git mv brief intake` (whole folder), then fix the paths in `generatedFiles` and any `intent.source`-style references in `.groundrules.json`; also flag stale `brief/` references in the project's own `CLAUDE.md`/`README.md`/docs for the user to update (or offer to update them if they carry the starter-kit signature).
 
+### `AGENTS.md` became the canonical file (ADR 0050)
+
+Projects used to carry everything in one `CLAUDE.md`, which no other tool is sure to read. They now carry the context in `AGENTS.md`, imported by a short `CLAUDE.md`.
+
+**Trigger on the state, not on a version number**: `CLAUDE.md` is in `generatedFiles` and on disk, and there is **no** `AGENTS.md`. If `AGENTS.md` already exists, offer nothing; when `CLAUDE.md` does not import it, say so in the recap.
+
+**Ask now, before Phase 3** — the answer decides which template each file is compared with. One question: *"Move the project context to `AGENTS.md`, so every coding agent reads it? `CLAUDE.md` will import it. Your text is moved, not rewritten."* — `Move it` / `Keep a single CLAUDE.md`. Under `--dry-run`, do not ask: report that the move would be offered, and treat it as declined.
+
+**`Move it`** — applied in Phase 6, before any other write:
+1. `git mv CLAUDE.md AGENTS.md` (plain `mv` if untracked). Change the title line `# CLAUDE.md — …` to `# AGENTS.md — …`. Keep the signature line.
+2. Write the new `CLAUDE.md` from `CLAUDE.md.tpl`, generated as `bootstrap` Phase 5 does. Then **move**, from `AGENTS.md` into it, the blocks only Claude Code understands, **in the project's own wording**: the `> **Relationship with the global CLAUDE.md**` note, `### Permissions and settings`, and the Claude Code commands of `## Claude Code workflow` (plan mode, `/compact`, `/clear`, worktrees, `.claude/`). Where the project's block and the template's say the same thing, keep the project's. **A hand-written rule that holds for any agent stays in `AGENTS.md`, even when it sits inside one of those blocks** (*never run `npm publish`* under `### Permissions and settings` is a project rule, not a Claude Code setting): moved, it would vanish for every other tool. Everything else stays in `AGENTS.md`, hand-written sections included: when in doubt, it stays.
+3. If the note lists sections **omitted because the global covers them**, offer to restore those sections in `AGENTS.md` from the template: other tools do not load that global.
+4. Show both files' diffs before writing. Nothing may disappear: every line of the old file is in one of the two, or shown as replaced.
+
+Phase 3 then compares the **moved** text with the two templates, in memory.
+
+**`Keep a single CLAUDE.md`** → a legitimate answer, which nothing punishes. `CLAUDE.md` is left out of the comparison (no template produces that shape any more): report it as *single-file layout, kept*. Do not offer `AGENTS.md` as a new file in Phase 4 either: not imported, Claude Code would ignore it.
+
+> Below, **the instruction file** is `AGENTS.md` after the move (or if the project already had it), and `CLAUDE.md` otherwise.
+
 ### The superpowers interop section became conditional (ADR 0039)
 
-The generated `CLAUDE.md` carries its `### Interop with superpowers` section **only** when superpowers is in use. A project generated before that change carries it unconditionally — eight lines that are noise if the project does not use that plugin, and the point of the change is that existing projects get the benefit too, not only new ones.
+The instruction file carries its `### Interop with superpowers` section **only** when superpowers is in use. A project generated before that change carries it unconditionally — eight lines that are noise if the project does not use that plugin, and the point of the change is that existing projects get the benefit too, not only new ones.
 
 **Trigger on the state, not on a version number.** Run this pass when `.groundrules.json` has **no top-level `superpowers` key** — that key is written the first time this detection runs, so its absence *is* "this project predates the change", whatever the version numbers say. Do not key it on OLD or NEW: the change ships in whatever release it ships in, and a hard-coded number is wrong before that release and stale after it.
 
 Then **determine `HAS_SUPERPOWERS` exactly as `bootstrap` Phase 1** (its signals in order, including the scope filter on the plugin registry), and:
 
 - **`false` and the section is present** → offer to **remove** it. One question; `Keep it` is a legitimate answer, since a user may know they are about to adopt the plugin.
-- **`true` and the section is absent** → offer to **add** it from `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/CLAUDE.md.tpl`, after the existing content of `## Key files and folders` (where the template puts it), not straight under that heading. **If that heading is absent** from the project's file, do not guess a location: say the section could not be placed and leave the file alone.
+- **`true` and the section is absent** → offer to **add** it from `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/templates/AGENTS.md.tpl`, after the existing content of `## Key files and folders` (where the template puts it), not straight under that heading. **If that heading is absent** from the project's file, do not guess a location: say the section could not be placed and leave the file alone.
 - **Otherwise** → nothing to offer, and say nothing to the user. The state key below is still written; it is bookkeeping, not an event.
 
 **Delimiting the block, for the removal.** From its heading line down to (excluding) the next heading of **equal or higher level**; if there is none, to the **end of the file**. Match the heading by **prefix**, `### Interop with superpowers` — the template's heading has changed before and an exact match would silently fail. Never match by counting bullets: the body is free to grow. Leave exactly **one** blank line where the block was, so the following heading keeps its separation and a preceding bullet is never glued to it.
 
 **Phase 3 must drop the same section before diffing** when `HAS_SUPERPOWERS=false`. The template is the *full* source — it carries the section unconditionally, because the gating lives here and not in the template — so a project file that legitimately lacks the section would otherwise show it as a difference, and a user answering `Overwrite with the new template` in Phase 5 would **silently re-add the very block this pass just removed**. Drop it from the comparison text, then diff.
 
-**Where the question goes.** Ask it in **Phase 5, after the per-file arbitration**, as its own question — never folded into the whole-file `CLAUDE.md` row: *overwrite this file* and *drop eight lines from it* are not the same question, and answering the first must not decide the second. Show the outcome in the Phase 8 recap, and record it in Phase 7.
+**Where the question goes.** Ask it in **Phase 5, after the per-file arbitration**, as its own question — never folded into the whole-file row of the instruction file: *overwrite this file* and *drop eight lines from it* are not the same question, and answering the first must not decide the second. Show the outcome in the Phase 8 recap, and record it in Phase 7.
 
 ### V1.0 — the plugin was renamed starter-kit → groundrules (ADR 0017)
 
@@ -71,7 +91,7 @@ When OLD < 1.0.0, the project was generated by the plugin under its former name 
 
 1. **State file**: `git mv .starter-kit.json .groundrules.json`, then rename the key `starterKitVersion` → `groundrulesVersion` inside it (all other keys unchanged).
 2. **Signatures**: in every file of `generatedFiles` that carries `<!-- generated-by: starter-kit vX.Y.Z -->`, rewrite the signature line to `<!-- generated-by: groundrules vNEW -->`. One grouped confirmation for all files ("rewrite N legacy signatures?"), not one question per file. Files the user chose to keep untouched in phase 5 still get the signature rewrite offer — it's a one-line change, not a content overwrite.
-3. **Command prefix**: inform the user that all slash commands changed: `/starter-kit:<skill>` → `/groundrules:<skill>`. If the project's own `CLAUDE.md`/docs mention `/starter-kit:` commands (grep them), offer to update those mentions.
+3. **Command prefix**: inform the user that all slash commands changed: `/starter-kit:<skill>` → `/groundrules:<skill>`. If the project's own `AGENTS.md`/`CLAUDE.md`/docs mention `/starter-kit:` commands (grep them), offer to update those mentions.
 4. **Stale name references**: flag remaining "starter-kit" mentions in the project's generated docs (`README.md` structure section, notes "bootstrapped with starter-kit"...) and offer to update them to groundrules + the new repo URL (`https://github.com/lozit/groundrules`).
 5. **Plugin reinstall reminder** (recap): the marketplace is now `claude-code-groundrules` and the plugin `groundrules` — the user should `/plugin marketplace add https://github.com/lozit/groundrules` + `/plugin install groundrules`, and may remove the old `starter-kit` plugin/marketplace entries.
 
@@ -89,7 +109,7 @@ For each file listed in `generatedFiles`:
    4. **Unresolved** → leave it unresolved. This is only for placeholders with **no defined empty form** — `{{PROJECT_NAME}}`, `{{DESCRIPTION}}`, and the `VISION` fields. **Never fabricate a value, and never ask**: `migrate` is not an interview, and a plausible invented `{{DESCRIPTION}}` written into a user's file is worse than a visible gap.
 
    **`{{DATE}}` comes from `bootstrappedAt`, never from the clock.** The template renders it as *bootstrapped on `{{DATE}}`*, so re-deriving it with `date +%F` writes a statement that is false. Rung 3 does not apply to it.
-5. **Bring the generated text to what `bootstrap` would produce for *this* project — not the raw template.** `bootstrap` does not write the template as-is: it drops the sections a global `CLAUDE.md` already covers, splices `## Invariants` only when the loop is scaffolded, and drops `### Interop with superpowers` when superpowers is absent. Comparing a project against the raw template reports every one of those as a difference the user never introduced. Apply the same section selection here, from the same inputs, **before** diffing.
+5. **Bring the generated text to what `bootstrap` would produce for *this* project — not the raw template.** `bootstrap` does not write the template as-is: it drops from `CLAUDE.md` the sections a global already covers (never from `AGENTS.md`), splices into `AGENTS.md` `## Invariants` only when the loop is scaffolded, and drops `### Interop with superpowers` when superpowers is absent. Comparing a project against the raw template reports every one of those as a difference the user never introduced. Apply the same section selection here, from the same inputs, **before** diffing.
 
    **Apply a section drop only when the project file lacks that section.** When the file *has* it, the difference is real and belongs in the arbitration: dropping it turns *your wording is out of date* into a pure deletion, and — for the interop block — makes `Overwrite with the new template` silently remove a section whose removal is supposed to be its own separate question. Answering one question must never decide the other.
 6. **Mask what stayed unresolved, on both sides, before comparing.** An unresolved `{{STACK}}` diffed against the real value the file already carries reports a difference that does not exist, and a recap padded with false differences trains the user to accept overwrites without reading. Replace the placeholder in the generated text **and** the span it corresponds to on disk with one identical marker; when that span cannot be located, drop the line from the comparison. Say once, in the recap, which placeholders were masked and for which files.
@@ -113,7 +133,8 @@ Show a recap table:
 ```
 | File                   | State             | Proposed action      |
 |------------------------|-------------------|----------------------|
-| CLAUDE.md              | content modified  | show diff then choose |
+| AGENTS.md              | content modified  | show diff then choose |
+| CLAUDE.md              | identical         | skip                 |
 | PLAN.md                | content modified  | no overwrite (accumulator) |
 | README.md              | signature disputed| no overwrite (file says v1.9.0, state says 1.8.0) |
 | docs/LEARNINGS.md      | identical         | skip                 |
@@ -159,7 +180,7 @@ For each "rename" (legacy file name) → `git mv` to the new name (after confirm
 
 Update:
 - `groundrulesVersion` → NEW
-- `generatedFiles` → updated list (add newly created files, fix renamed paths)
+- `generatedFiles` → updated list (add newly created files, fix renamed paths; after the `AGENTS.md` move it lists **both** files)
 - If `answers.lang` exists and the user migrated content to English, drop the obsolete `lang` key (the plugin no longer uses it).
 - `superpowers` → the detection made above, top-level and never under `answers` (nothing was asked): `{ "detected": true, "via": "artifacts" | "project-settings" | "plugin-registry" }` naming the signal that fired, or `{ "detected": false, "via": null }` when none did — `null`, not a word, because there is no signal to name. Its **absence** is what triggers the pass above, so write it on every run that performed the detection, including the silent branch.
 - Append (or create) a `migrations` array entry:
@@ -177,8 +198,8 @@ Show:
 - ⏭️ Files left as-is (user choice)
 - 📋 Next steps:
   1. Review the `.new` files and merge in what you like
-  2. Flesh out the project-specific sections (Setup/Build/Test commands, stack, etc.) in CLAUDE.md if they were regenerated
-  3. Commit when ready — if `.groundrules.json` has `policies.noAiAttribution = true` (or a project/global CLAUDE.md forbids AI attribution), the suggested commit message must contain **no** AI attribution marker (`Co-Authored-By`, "Generated with Claude Code"…), even if a default agent guideline would add it.
+  2. Flesh out the project-specific sections (Setup/Build/Test commands, stack, etc.) in `AGENTS.md` if they were regenerated
+  3. Commit when ready — if `.groundrules.json` has `policies.noAiAttribution = true` (or a project/global instruction file forbids AI attribution), the suggested commit message must contain **no** AI attribution marker (`Co-Authored-By`, "Generated with Claude Code"…), even if a default agent guideline would add it.
 
 **NEVER commit automatically.**
 
